@@ -10,6 +10,10 @@ It reads the repository's metadata, README and full file list from the GitHub AP
 
 Started as the review pipeline behind [Codyza](https://codyza.com), where every project submission gets an AI review. This is a standalone, open-source version.
 
+## Why I built this
+
+At Codyza, every project a member submits gets an AI review before an admin looks at it. I wanted anyone, not just members, to be able to get that kind of review on their own project. You paste a public GitHub repo, and it reads the actual code before it scores anything, then shows exactly which files it read. The point is a review grounded in the code, not in what the README claims.
+
 ## How it works
 
 ```
