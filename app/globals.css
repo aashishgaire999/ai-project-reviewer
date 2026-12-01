@@ -13,7 +13,7 @@
   --ring-2: #2f8cf0;
   --ring-3: #64aef7;
   --ring-4: #9cccfb;
-  --glow: rgba(0, 113, 227, 0.18);
+  --on-accent: #ffffff;
   --warn: #d93036;
   color-scheme: light;
 }
@@ -31,7 +31,7 @@
     --ring-2: #52adff;
     --ring-3: #84c5ff;
     --ring-4: #b8ddff;
-    --glow: rgba(41, 151, 255, 0.22);
+    --on-accent: #000000;
     --warn: #ff6369;
     color-scheme: dark;
   }
@@ -46,34 +46,10 @@ body {
 
 .font-mono { font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace; }
 
-.headline-gradient {
-  background: linear-gradient(180deg, var(--text) 30%, color-mix(in srgb, var(--text) 55%, var(--accent)));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.accent-gradient {
-  background: linear-gradient(90deg, var(--ring-1), var(--ring-3));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.glass {
-  background: color-mix(in srgb, var(--bg) 72%, transparent);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-}
-
 .card {
   background: var(--surface);
   border: 1px solid var(--hairline);
-  border-radius: 28px;
-}
-
-@media (prefers-color-scheme: light) {
-  .card { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 40px rgba(0, 0, 0, 0.06); }
+  border-radius: 12px;
 }
 
 /* People who ask for less motion get none from CSS either: no pulsing
