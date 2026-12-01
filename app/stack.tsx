@@ -67,7 +67,7 @@ export function Board({ entries }: { entries: BoardEntry[] }) {
     <div>
       <Reveal>
         <h2 className="text-center text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
-          <span className="headline-gradient">Fresh off the</span> <span className="accent-gradient">board.</span>
+          <span className="headline-gradient">Recent</span> <span className="accent-gradient">reviews.</span>
         </h2>
       </Reveal>
       <div ref={ref} className="relative mt-6 flex h-[400px] items-center justify-center">
