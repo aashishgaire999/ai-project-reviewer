@@ -1,6 +1,7 @@
 "use client";
 
 import { animate, motion, useInView, useReducedMotion } from "framer-motion";
+import { EASE } from "@/lib/motion";
 import { useEffect, useRef, useState } from "react";
 
 const RING_COLORS = ["var(--ring-1)", "var(--ring-2)", "var(--ring-3)", "var(--ring-4)"];
@@ -55,8 +56,8 @@ export function Rings({
                 }}
                 transition={
                   loop && !reduce
-                    ? { duration: 1.6, delay: delay + i * 0.15, ease: [0.22, 1, 0.36, 1], repeat: Infinity, repeatType: "reverse", repeatDelay: 1.8 }
-                    : { duration: 1.4, delay: delay + i * 0.15, ease: [0.22, 1, 0.36, 1] }
+                    ? { duration: 1.6, delay: delay + i * 0.15, ease: EASE, repeat: Infinity, repeatType: "reverse", repeatDelay: 1.8 }
+                    : { duration: 1.4, delay: delay + i * 0.15, ease: EASE }
                 }
               />}
             </g>
@@ -77,7 +78,7 @@ export function CountUp({ to, delay = 0, className = "" }: { to: number; delay?:
 
   useEffect(() => {
     if (!inView || reduce) return;
-    const controls = animate(0, to, { duration: 1.4, delay, ease: [0.22, 1, 0.36, 1], onUpdate: (v) => setShown(Math.round(v)) });
+    const controls = animate(0, to, { duration: 1.4, delay, ease: EASE, onUpdate: (v) => setShown(Math.round(v)) });
     return () => controls.stop();
   }, [inView, reduce, to, delay]);
 
@@ -97,7 +98,7 @@ export function Reveal({ children, delay = 0, className = "" }: { children: Reac
       initial={reduce ? false : { opacity: 0, y: 28 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.25 }}
-      transition={{ duration: 0.8, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.8, delay, ease: EASE }}
     >
       {children}
     </motion.div>

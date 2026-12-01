@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { EASE, scrollBehavior } from "@/lib/motion";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReviewEvent, StepId, StepStatus } from "@/lib/events";
@@ -12,7 +13,6 @@ import { Board } from "./stack";
 import { Reveal, Rings } from "./rings";
 
 const EXAMPLES = ["sindresorhus/is", "vercel/swr", "aashishgaire999/ai-project-reviewer"];
-const EASE = [0.22, 1, 0.36, 1] as const;
 
 const STEPS: { id: StepId; label: string }[] = [
   { id: "repo", label: "Reading the repo" },
@@ -175,7 +175,7 @@ export default function Home() {
   useEffect(() => {
     if (!result) return;
     let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => reportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+      frame = requestAnimationFrame(() => reportRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "start" }));
     });
     return () => cancelAnimationFrame(frame);
   }, [result]);
@@ -200,7 +200,7 @@ export default function Home() {
     setError("");
     setResult(null);
     setSteps(NO_STEPS);
-    requestAnimationFrame(() => outputRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    requestAnimationFrame(() => outputRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "start" }));
     const request = new AbortController();
     requestRef.current = request;
     try {
@@ -256,14 +256,14 @@ export default function Home() {
     setError("");
     setSteps(NO_STEPS);
     loadBoard();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   }
 
   function startOver() {
     setResult(null);
     setError("");
     setSteps(NO_STEPS);
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    formRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
     setTimeout(() => inputRef.current?.focus(), 500);
   }
 
@@ -294,14 +294,14 @@ export default function Home() {
             className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-[var(--text-2)] sm:text-xl"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.35, ease: EASE }}
+            transition={{ duration: 0.7, delay: 0.2, ease: EASE }}
           >
             Paste a repo. Get a score.
           </motion.p>
         </section>
 
         <section ref={formRef} className="mx-auto mt-10 max-w-2xl scroll-mt-24 px-4 sm:px-6">
-          <motion.form onSubmit={submit} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.5, ease: EASE }}>
+          <motion.form onSubmit={submit} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.25, ease: EASE }}>
             <label htmlFor="github" className="sr-only">GitHub repository URL</label>
             <div className="card flex items-center gap-2 !rounded-full p-1.5 pl-5 transition-shadow focus-within:shadow-[0_0_0_4px_color-mix(in_srgb,var(--accent)_25%,transparent)]">
               <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-[var(--text-2)]" aria-hidden>

@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
+import { EASE } from "@/lib/motion";
 import { Rings } from "./rings";
 
 const FILES = [
@@ -53,7 +54,7 @@ export function HeroWindow() {
       <motion.div
         initial={reduce ? false : { opacity: 0, y: 60, rotateX: 18, scale: 0.94 }}
         animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
-        transition={{ duration: 1.2, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 1.2, delay: 0.35, ease: EASE }}
         style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
         className="card relative overflow-hidden !rounded-[22px]"
         role="img"
