@@ -1,10 +1,10 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { EASE } from "@/lib/motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { DURATION, EASE } from "@/lib/motion";
 import { useState } from "react";
 import { CATEGORIES, type Category, type Item, type Review, type Subject } from "@/lib/review-types";
-import { CountUp, Rings } from "./rings";
+import { Rings } from "./rings";
 
 const LABELS: Record<Category, string> = {
   code_quality: "Code quality",
@@ -80,12 +80,12 @@ function ReadLine({ read }: { read: string[] }) {
 function Actions({ onCopy, copied, onReset }: { onCopy: () => void; copied: boolean; onReset: () => void }) {
   return (
     <div className="flex items-center gap-2">
-      <motion.button whileTap={{ scale: 0.96 }} onClick={onCopy} className="rounded-full bg-[var(--text)] px-3.5 py-1.5 text-xs font-medium text-[var(--bg)]">
+      <button onClick={onCopy} className="rounded-full bg-[var(--text)] px-3.5 py-1.5 text-xs font-medium text-[var(--bg)] transition-opacity hover:opacity-90">
         {copied ? "Copied" : "Copy as Markdown"}
-      </motion.button>
-      <motion.button whileTap={{ scale: 0.96 }} onClick={onReset} className="rounded-full bg-[var(--surface-2)] px-3.5 py-1.5 text-xs font-medium">
+      </button>
+      <button onClick={onReset} className="rounded-full bg-[var(--surface-2)] px-3.5 py-1.5 text-xs font-medium transition-colors hover:text-[var(--accent)]">
         Review another
-      </motion.button>
+      </button>
     </div>
   );
 }
@@ -106,15 +106,15 @@ function Row({ item, marker, warn, tag }: { item: Item; marker?: React.ReactNode
           <span className="flex items-center gap-2">
             <span className="truncate text-sm font-semibold">{item.title}</span>
             {tag && (
-              <span className="shrink-0 rounded-full px-1.5 py-px text-[10px] font-semibold" style={{ background: "color-mix(in srgb, var(--warn) 14%, transparent)", color: "var(--warn)" }}>
+              <span className="shrink-0 rounded-full px-1.5 py-px text-xs font-medium" style={{ background: "color-mix(in srgb, var(--warn) 14%, transparent)", color: "var(--warn)" }}>
                 {tag}
               </span>
             )}
           </span>
-          {item.detail && <span className={`block text-[13px] leading-snug text-[var(--text-2)] ${open ? "" : "truncate"}`}>{item.detail}</span>}
+          {item.detail && <span className={`block text-sm leading-snug text-[var(--text-2)] ${open ? "" : "truncate"}`}>{item.detail}</span>}
           <AnimatePresence initial={false}>
             {open && (
-              <motion.span initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="block overflow-hidden">
+              <motion.span initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: DURATION, ease: EASE }} className="block overflow-hidden">
                 <span className="mt-1 block text-xs text-[var(--text-2)]">
                   {item.evidence ? (
                     <>
@@ -140,23 +140,17 @@ type Tone = "strong" | "normal" | "quiet";
 type PanelSpec = { key: string; title: string; short: string; tone: Tone; body: React.ReactNode };
 
 function panelClass(tone: Tone) {
-  if (tone === "strong") return "card !rounded-2xl p-4 !border-[color-mix(in_srgb,var(--warn)_40%,transparent)]";
-  if (tone === "quiet") return "rounded-2xl border border-dashed border-[var(--hairline)] p-4";
-  return "card !rounded-2xl p-4";
+  if (tone === "strong") return "card p-4 !border-[color-mix(in_srgb,var(--warn)_40%,transparent)]";
+  if (tone === "quiet") return "card p-4 !bg-transparent";
+  return "card p-4";
 }
 
-function Panel({ spec, index }: { spec: PanelSpec; index: number }) {
-  const reduce = useReducedMotion();
+function Panel({ spec }: { spec: PanelSpec }) {
   return (
-    <motion.section
-      className={panelClass(spec.tone)}
-      initial={reduce ? false : { opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: 0.1 + index * 0.06, ease: EASE }}
-    >
+    <section className={panelClass(spec.tone)}>
       <h3 className={`text-sm font-semibold ${spec.tone === "quiet" ? "text-[var(--text-2)]" : ""}`}>{spec.title}</h3>
       <ul className={`mt-1 ${spec.tone === "quiet" ? "opacity-80" : ""}`}>{spec.body}</ul>
-    </motion.section>
+    </section>
   );
 }
 
@@ -174,14 +168,14 @@ function PanelTabs({ panels }: { panels: PanelSpec[] }) {
             role="tab"
             aria-selected={p.key === current.key}
             onClick={() => setActive(p.key)}
-            className={`flex-1 rounded-full px-2 py-1.5 text-xs font-medium transition-colors ${p.key === current.key ? "bg-[var(--surface)] shadow-sm" : "text-[var(--text-2)]"}`}
+            className={`flex-1 rounded-full px-2 py-1.5 text-xs font-medium transition-colors ${p.key === current.key ? "bg-[var(--surface)] text-[var(--text)]" : "text-[var(--text-2)]"}`}
           >
             {p.short}
           </button>
         ))}
       </div>
       <div className="mt-3" role="tabpanel">
-        <Panel spec={current} index={0} />
+        <Panel spec={current} />
       </div>
     </div>
   );
@@ -189,7 +183,6 @@ function PanelTabs({ panels }: { panels: PanelSpec[] }) {
 
 export function Report({ review, subject, reviewedAt, reused, onReset }: { review: Review; subject: Subject; reviewedAt: string; reused: boolean; onReset: () => void }) {
   const [copied, setCopied] = useState(false);
-  const reduce = useReducedMotion();
   const grounding = groundingNote(review, subject.kind);
 
   async function copy() {
@@ -219,7 +212,7 @@ export function Report({ review, subject, reviewedAt, reused, onReset }: { revie
         <Row
           key={item.title}
           item={item}
-          marker={<span className="mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-[var(--surface-2)] text-[10px] font-semibold">{i + 1}</span>}
+          marker={<span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[var(--surface-2)] text-xs font-medium">{i + 1}</span>}
         />
       )),
     },
@@ -243,16 +236,14 @@ export function Report({ review, subject, reviewedAt, reused, onReset }: { revie
     <article aria-live="polite" className="space-y-3">
       <motion.div
         className="card overflow-hidden p-6 sm:p-8"
-        initial={reduce ? false : { opacity: 0, scale: 0.97 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.7, ease: EASE }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: DURATION, ease: EASE }}
       >
         <div className="flex flex-col items-center gap-7 md:flex-row md:items-center md:gap-10">
           <div className="flex shrink-0 flex-col items-center gap-3" aria-label={`Score ${review.score} out of 10, ${verdict(review.score)}`}>
-            <Rings values={CATEGORIES.map((c) => review.breakdown[c] ?? 0)} size={220} stroke={14} gap={4} delay={0.2}>
-              <p className="text-5xl font-semibold leading-none tracking-tight">
-                <CountUp to={review.score} delay={0.2} />
-              </p>
+            <Rings values={CATEGORIES.map((c) => review.breakdown[c] ?? 0)} size={200} stroke={13} gap={4}>
+              <p className="text-5xl font-semibold leading-none tracking-tight">{review.score}</p>
             </Rings>
             <span className="rounded-full bg-[var(--surface-2)] px-3 py-1 text-xs font-medium">{verdict(review.score)}</span>
           </div>
@@ -276,9 +267,9 @@ export function Report({ review, subject, reviewedAt, reused, onReset }: { revie
                 {subject.kind === "repo" ? "same code, same score" : "refreshes weekly"}
               </p>
             )}
-            <p className="mt-3 text-xl font-semibold leading-snug tracking-tight sm:text-2xl">{review.summary}</p>
+            <p className="mt-3 text-xl font-semibold leading-snug">{review.summary}</p>
             {review.one_liner && <p className="mt-2 text-[var(--text-2)]">{review.one_liner}</p>}
-            <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-2.5">
+            <dl className="mt-5 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
               {CATEGORIES.map((key, i) => (
                 <div key={key} title={review.reasons?.[key]} className="flex items-center justify-between gap-3 border-t border-[var(--hairline)] pt-2.5">
                   <dt className="flex items-center gap-2 text-sm">
@@ -297,8 +288,8 @@ export function Report({ review, subject, reviewedAt, reused, onReset }: { revie
       </motion.div>
 
       <div className="hidden gap-3 md:grid md:grid-cols-2">
-        {panels.map((spec, i) => (
-          <Panel key={spec.key} spec={spec} index={i} />
+        {panels.map((spec) => (
+          <Panel key={spec.key} spec={spec} />
         ))}
       </div>
       <PanelTabs panels={panels} />
