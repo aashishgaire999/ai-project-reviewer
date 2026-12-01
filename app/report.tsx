@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { EASE } from "@/lib/motion";
 import { useState } from "react";
 import { CATEGORIES, type Category, type Item, type Review, type Subject } from "@/lib/review-types";
 import { CountUp, Rings } from "./rings";
@@ -151,7 +152,7 @@ function Panel({ spec, index }: { spec: PanelSpec; index: number }) {
       className={panelClass(spec.tone)}
       initial={reduce ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: 0.1 + index * 0.06, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.5, delay: 0.1 + index * 0.06, ease: EASE }}
     >
       <h3 className={`text-sm font-semibold ${spec.tone === "quiet" ? "text-[var(--text-2)]" : ""}`}>{spec.title}</h3>
       <ul className={`mt-1 ${spec.tone === "quiet" ? "opacity-80" : ""}`}>{spec.body}</ul>
@@ -244,7 +245,7 @@ export function Report({ review, subject, reviewedAt, reused, onReset }: { revie
         className="card overflow-hidden p-6 sm:p-8"
         initial={reduce ? false : { opacity: 0, scale: 0.97 }}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.7, ease: EASE }}
       >
         <div className="flex flex-col items-center gap-7 md:flex-row md:items-center md:gap-10">
           <div className="flex shrink-0 flex-col items-center gap-3" aria-label={`Score ${review.score} out of 10, ${verdict(review.score)}`}>
