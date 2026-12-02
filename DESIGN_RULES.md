@@ -9,6 +9,7 @@ The goal: the page looks like a tool someone made on purpose, not a template. Ev
 - Colours come only from the CSS variables in `app/globals.css`: `--bg`, `--surface`, `--surface-2`, `--text`, `--text-2`, `--hairline`, `--accent`, `--on-accent`, `--warn`, and `--ring-1` to `--ring-4`. No hex, `rgb()`, `white` or `black` in components.
 - `--accent` marks things you can act on: buttons, links, focus. `--ring-*` are only for score data (rings and their legend dots).
 - Every token has a light and a dark value. A new token gets both.
+- One exception: link preview images (`components/review-image.tsx`) cannot read CSS variables, so they repeat the light theme's values by hand.
 
 ## Type
 

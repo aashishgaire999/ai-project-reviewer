@@ -9,7 +9,8 @@ export type ReviewEvent =
   | { type: "step"; step: StepId; status: StepStatus }
   // reused: true means this subject was already reviewed at this version and
   // the saved review is returned instead of a new, possibly different score.
-  | { type: "result"; review: Review; subject: Subject; reviewedAt: string; reused: boolean }
+  // saved: true means the review is stored and has its own page.
+  | { type: "result"; review: Review; subject: Subject; reviewedAt: string; reused: boolean; saved: boolean }
   | { type: "error"; error: string };
 
 export function encodeEvent(event: ReviewEvent) {
