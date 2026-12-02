@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groundingNote, toMarkdown, verdict } from "@/app/report";
+import { groundingNote, toMarkdown, verdict } from "@/lib/report-format";
 import { normalizeReview } from "@/lib/review-types";
 import type { Review } from "@/lib/review-types";
 

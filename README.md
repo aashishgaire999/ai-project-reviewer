@@ -30,9 +30,26 @@ Live URL ───┘                         └─ live page title, meta, visi
 - **Repo hygiene facts.** Recent CI runs on the default branch, how many of the last 30 commit messages say nothing ("update"), and source files over 20 KB are measured and given to the model. A failing latest CI run caps completeness at 7.
 - **Multi-app repos.** Folders with their own manifest (`package.json`, `pyproject.toml`, `deno.json`…, up to three levels deep) are treated as separate apps: each app's manifest is read, tests are spread across apps, and the source budget is shared between apps in turn so one large app can't use it all.
 - **One score per version.** A finished review is saved. Reviewing the same repo again returns the saved review until new code is pushed (GitHub's `pushed_at` changes), so retrying can't fish for a better number. Sites have no version signal, so their review is reused for a week.
-- **Public board.** Reviews people choose to share appear on the home page, one entry per repo or site, newest first. Only the name, score and breakdown are shown there.
+- **A page per review.** Every saved review has its own address: `/r/owner/repo` for repos, `/s/host/path` for sites. A finished review opens there, so the link can be shared, and pasting it into chat apps shows a preview image with the score (`/og`). Pages read the saved review only, so opening one never calls Gemini.
+- **Public board.** Reviews people choose to list appear on the home page, newest first, and each row opens that review's page. A review that is not listed still has a page for anyone with the link, but it is kept out of search engines (`noindex`).
 - **Site-only reviews.** Leave GitHub empty to review just a live site. Code quality shows as "—" because there is no code to judge.
 - **Fallback models.** The main model is tried twice, then lighter fallbacks that are rarely overloaded. Each attempt has its own time limit and is cancelled when it runs out. A model that times out is not retried at full size: the next one gets a shorter context (the least central files dropped), and the report then lists only the files actually sent and says why. If every attempt fails, the app says so rather than making up a score.
+
+## Project layout
+
+```
+app/
+  page.tsx                 home: form, recent reviews, how it works
+  r/[owner]/[repo]/        a repo's review page
+  s/[...path]/             a site's review page
+  og/                      preview image for review links
+  api/review/              runs a review and streams progress
+components/                UI shared by the pages (form, report, board, header)
+lib/                       everything without UI: fetching, scoring, storage, formatting
+test/                      Vitest tests for lib/
+```
+
+`DESIGN_RULES.md` sets the rules for anything people see.
 
 ## Security
 

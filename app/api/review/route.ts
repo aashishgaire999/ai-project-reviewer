@@ -108,7 +108,7 @@ export async function POST(request: Request) {
         if (saved && canReuse(saved, version)) {
           if (share && !saved.public) await store!.save({ ...saved, public: true }).catch(() => {});
           send({ type: "step", step: "review", status: "done" });
-          send({ type: "result", review: saved.review, subject: saved.subject, reviewedAt: saved.reviewedAt, reused: true });
+          send({ type: "result", review: saved.review, subject: saved.subject, reviewedAt: saved.reviewedAt, reused: true, saved: true });
           return;
         }
 
@@ -158,9 +158,17 @@ export async function POST(request: Request) {
         }
 
         const record: SavedReview = { subject, version, review, reviewedAt: new Date().toISOString(), public: share || Boolean(saved?.public) };
-        if (store) await store.save(record).catch((e) => console.error("Saving review failed", String(e).slice(0, 200)));
+        const stored = store
+          ? await store.save(record).then(
+              () => true,
+              (e) => {
+                console.error("Saving review failed", String(e).slice(0, 200));
+                return false;
+              },
+            )
+          : false;
         send({ type: "step", step: "review", status: "done" });
-        send({ type: "result", review, subject, reviewedAt: record.reviewedAt, reused: false });
+        send({ type: "result", review, subject, reviewedAt: record.reviewedAt, reused: false, saved: stored });
       } catch (e) {
         send({ type: "step", step: "review", status: "failed" });
         if (e instanceof QuotaError) {
