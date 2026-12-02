@@ -94,6 +94,48 @@ describe("direct Redis connection", () => {
     expect(await pipeline([["PING"]])).toEqual(["PONG"]);
   });
 
+  it("replaces a dropped connection and sends the commands again", async () => {
+    let connects = 0;
+    let destroyed = 0;
+    const pipeline = createTcpPipeline(async () => {
+      const n = ++connects;
+      return {
+        sendCommand: async () => {
+          if (n === 1) throw new Error("The client is closed");
+          return "OK";
+        },
+        destroy: () => void destroyed++,
+      };
+    });
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await pipeline([["GET", "k"]])).toEqual(["OK"]);
+    error.mockRestore();
+    expect(connects).toBe(2);
+    expect(destroyed).toBe(1);
+  });
+
+  it("does not reconnect when Redis answers a command with an error", async () => {
+    let connects = 0;
+    const pipeline = createTcpPipeline(async () => {
+      connects++;
+      return { sendCommand: async () => Promise.reject(new Error("WRONGTYPE Operation against a key holding the wrong kind of value")) };
+    });
+    await expect(pipeline([["GET", "k"]])).rejects.toThrow(/WRONGTYPE/);
+    expect(connects).toBe(1);
+  });
+
+  it("gives up after one reconnect", async () => {
+    let connects = 0;
+    const pipeline = createTcpPipeline(async () => {
+      connects++;
+      return { sendCommand: async () => Promise.reject(new Error("Socket closed unexpectedly")) };
+    });
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    await expect(pipeline([["GET", "k"]])).rejects.toThrow(/Socket closed/);
+    error.mockRestore();
+    expect(connects).toBe(2);
+  });
+
   it("prefers REDIS_URL, then Upstash, else nothing", () => {
     expect(pipelineFromEnv({})).toBeNull();
     expect(pipelineFromEnv({ UPSTASH_REDIS_REST_URL: "https://r.dev", UPSTASH_REDIS_REST_TOKEN: "t" })).toBeTypeOf("function");

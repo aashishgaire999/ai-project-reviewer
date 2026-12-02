@@ -10,7 +10,8 @@ import { getSavedReview } from "@/lib/saved";
 // Title and description for a review page. Reviews not on the public board
 // are reachable by link but kept out of search results.
 export async function reviewMetadata(key: string): Promise<Metadata> {
-  const saved = await getSavedReview(key);
+  // A store error is shown by the page itself; the title just stays generic.
+  const saved = await getSavedReview(key).catch(() => null);
   if (!saved) return { title: "Review not found · Project Reviewer" };
   const { subject, review } = saved;
   const title = `${subject.label}: ${review.score}/10 · Project Reviewer`;

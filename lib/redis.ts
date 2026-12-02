@@ -31,19 +31,39 @@ export function createPipeline({ url, token }: RedisConfig, fetchImpl: typeof fe
   };
 }
 
-type Sender = { sendCommand(args: string[]): Promise<unknown> };
+type Sender = { sendCommand(args: string[]): Promise<unknown>; destroy?: () => void };
+
+// Errors that mean the connection itself is gone, as opposed to Redis
+// answering a command with an error.
+const CONNECTION_LOST = /closed|offline|socket|connect|timeout|ECONN|EPIPE|ETIMEDOUT/i;
 
 // Direct connection. The client is created once per server instance and
 // reused across requests; node-redis pipelines commands sent together.
+// A connection that drops while the instance is idle never comes back on its
+// own, so a lost connection is replaced and the commands are sent once more.
 export function createTcpPipeline(connect: () => Promise<Sender>): Pipeline {
   let client: Promise<Sender> | null = null;
-  return async (commands) => {
-    client ??= connect().catch((error) => {
+  const open = () =>
+    (client ??= connect().catch((error) => {
       client = null; // let the next request try again
       throw error;
-    });
-    const c = await client;
-    return Promise.all(commands.map((cmd) => c.sendCommand(cmd.map(String))));
+    }));
+  return async (commands) => {
+    for (let attempt = 0; ; attempt++) {
+      const c = await open();
+      try {
+        return await Promise.all(commands.map((cmd) => c.sendCommand(cmd.map(String))));
+      } catch (error) {
+        if (attempt > 0 || !CONNECTION_LOST.test(String(error))) throw error;
+        console.error("Redis connection lost, reconnecting", String(error).slice(0, 200));
+        client = null;
+        try {
+          c.destroy?.();
+        } catch {
+          // already gone
+        }
+      }
+    }
   };
 }
 

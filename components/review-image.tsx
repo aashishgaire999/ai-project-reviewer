@@ -10,7 +10,7 @@ const C = { bg: "#fbfbfd", text: "#1d1d1f", text2: "#6e6e73", hairline: "#e5e5ea
 export const imageSize = { width: 1200, height: 630 };
 
 export async function reviewImage(key: string) {
-  const saved = await getSavedReview(key);
+  const saved = await getSavedReview(key).catch(() => null);
   const label = saved?.subject.label ?? "Review not found";
   const score = saved?.review.score;
   return new ImageResponse(
