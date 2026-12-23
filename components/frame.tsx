@@ -43,6 +43,10 @@ export function SiteFooter() {
           <a href="https://codyza.com" className="font-medium text-[var(--text)] transition-colors hover:text-[var(--accent)]">Codyza</a>
         </p>
         <p>A second opinion, not a verdict.</p>
+        <nav className="flex gap-4">
+          <Link href="/privacy" className="transition-colors hover:text-[var(--text)]">Privacy</Link>
+          <Link href="/terms" className="transition-colors hover:text-[var(--text)]">Terms</Link>
+        </nav>
       </Container>
     </footer>
   );
