@@ -1,5 +1,6 @@
 import { fetchGithubContext, fetchLiveSiteContext, GithubFetchError, githubFailureMessage, type GithubContext } from "@/lib/context";
 import { encodeEvent, type ReviewEvent } from "@/lib/events";
+import { isOptedOut } from "@/lib/optout";
 import { createLimiter } from "@/lib/rate-limit";
 import { sharedPipeline } from "@/lib/redis";
 import { generateReview, InvalidKeyError, QuotaError } from "@/lib/review";
@@ -102,9 +103,14 @@ export async function POST(request: Request) {
 
         if (cancel.signal.aborted) return;
 
+        // An owner who opted out gets no saved review and no page. If that
+        // can't be checked, nothing new is saved either.
+        const optedOut = store ? await isOptedOut(subject, FETCH_TIMEOUT_MS) : false;
+        if (optedOut) await store!.remove(subject.key).catch(() => {});
+
         // Same subject, same version: hand back the saved review. Re-running
         // would only give a different number for the same code.
-        const saved = store ? await store.get(subject.key).catch(() => null) : null;
+        const saved = store && optedOut === false ? await store.get(subject.key).catch(() => null) : null;
         if (saved && canReuse(saved, version)) {
           if (share && !saved.public) await store!.save({ ...saved, public: true }).catch(() => {});
           send({ type: "step", step: "review", status: "done" });
@@ -158,7 +164,7 @@ export async function POST(request: Request) {
         }
 
         const record: SavedReview = { subject, version, review, reviewedAt: new Date().toISOString(), public: share || Boolean(saved?.public) };
-        const stored = store
+        const stored = store && optedOut === false
           ? await store.save(record).then(
               () => true,
               (e) => {

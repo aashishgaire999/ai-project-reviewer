@@ -1,8 +1,8 @@
-# Project Reviewer
+# RepoCred
 
 **Live:** https://ai-project-reviewer-wine.vercel.app
 
-![Project Reviewer home page](docs/screenshot.jpg)
+![RepoCred home page](docs/screenshot.jpg)
 
 Paste a public GitHub repo and get an honest code review, grounded in what is actually in the repo rather than in what its description claims.
 
@@ -50,6 +50,10 @@ test/                      Vitest tests for lib/
 ```
 
 `DESIGN_RULES.md` sets the rules for anything people see.
+
+## Removing a review
+
+A project's owner can take its review down without signing in. For a repo, add a file named `repocred-hide.txt` to the top folder of the default branch. For a site, publish `/.well-known/repocred-hide.txt` as plain text starting with `repocred-hide`. Then use **Remove this review** on the review page. While the file is there, new reviews of that project are shown to whoever ran them but are not saved or listed.
 
 ## Security
 

@@ -57,6 +57,13 @@ export function createStore(redis: Pipeline) {
       ]);
     },
 
+    async remove(key: string) {
+      await redis([
+        ["DEL", reviewKey(key)],
+        ["ZREM", BOARD, key],
+      ]);
+    },
+
     async board(limit: number): Promise<BoardEntry[]> {
       const [keys] = await redis([["ZREVRANGE", BOARD, 0, limit - 1]]);
       if (!Array.isArray(keys) || keys.length === 0) return [];

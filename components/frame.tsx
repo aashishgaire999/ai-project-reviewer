@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/brand";
 import Link from "next/link";
 
 // One width and one left edge for every section on every page.
@@ -22,7 +23,7 @@ export function SiteHeader() {
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a href="/" className="flex items-center gap-2 text-sm font-semibold">
           <Logo />
-          Project Reviewer
+          {BRAND}
         </a>
         <nav className="flex items-center gap-5 text-sm text-[var(--text-2)]">
           <Link href="/#recent" className="transition-colors hover:text-[var(--text)]">Recent</Link>

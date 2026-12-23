@@ -1,7 +1,9 @@
+import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container, SiteFooter, SiteHeader } from "./frame";
+import { RemoveReview } from "./remove-review";
 import { Report, ReportActions } from "./report";
 import { imageSize } from "./review-image";
 import { reviewPath } from "@/lib/paths";
@@ -12,9 +14,9 @@ import { getSavedReview } from "@/lib/saved";
 export async function reviewMetadata(key: string): Promise<Metadata> {
   // A store error is shown by the page itself; the title just stays generic.
   const saved = await getSavedReview(key).catch(() => null);
-  if (!saved) return { title: "Review not found · Project Reviewer" };
+  if (!saved) return { title: `Review not found · ${BRAND}` };
   const { subject, review } = saved;
-  const title = `${subject.label}: ${review.score}/10 · Project Reviewer`;
+  const title = `${subject.label}: ${review.score}/10 · ${BRAND}`;
   return {
     title,
     description: review.summary,
@@ -48,6 +50,9 @@ export async function SavedReviewPage({ subjectKey }: { subjectKey: string }) {
           </div>
           <div className="mt-6">
             <Report review={review} subject={subject} reviewedAt={reviewedAt} showLabel={false} />
+          </div>
+          <div className="mt-8">
+            <RemoveReview subjectKey={subjectKey} kind={subject.kind} />
           </div>
           <div className="mt-12 border-t border-[var(--hairline)] py-10">
             <p className="text-xl font-semibold">Want a second opinion on your own project?</p>
