@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/brand";
 import { ImageResponse } from "next/og";
 import { LABELS, verdict } from "@/lib/report-format";
 import { CATEGORIES } from "@/lib/review-types";
@@ -16,7 +17,7 @@ export async function reviewImage(key: string) {
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: C.bg, color: C.text, padding: 72, fontSize: 32 }}>
-        <div style={{ display: "flex", color: C.text2 }}>Project Reviewer</div>
+        <div style={{ display: "flex", color: C.text2 }}>{BRAND}</div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", fontSize: 56, fontWeight: 600 }}>{label}</div>
           {saved && score !== undefined && (

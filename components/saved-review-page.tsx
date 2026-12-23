@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,9 +13,9 @@ import { getSavedReview } from "@/lib/saved";
 export async function reviewMetadata(key: string): Promise<Metadata> {
   // A store error is shown by the page itself; the title just stays generic.
   const saved = await getSavedReview(key).catch(() => null);
-  if (!saved) return { title: "Review not found · Project Reviewer" };
+  if (!saved) return { title: `Review not found · ${BRAND}` };
   const { subject, review } = saved;
-  const title = `${subject.label}: ${review.score}/10 · Project Reviewer`;
+  const title = `${subject.label}: ${review.score}/10 · ${BRAND}`;
   return {
     title,
     description: review.summary,

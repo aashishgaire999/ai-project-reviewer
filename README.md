@@ -1,8 +1,8 @@
-# Project Reviewer
+# RepoCred
 
 **Live:** https://ai-project-reviewer-wine.vercel.app
 
-![Project Reviewer home page](docs/screenshot.jpg)
+![RepoCred home page](docs/screenshot.jpg)
 
 Paste a public GitHub repo and get an honest code review, grounded in what is actually in the repo rather than in what its description claims.
 
