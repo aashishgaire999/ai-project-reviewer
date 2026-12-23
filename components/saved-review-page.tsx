@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container, SiteFooter, SiteHeader } from "./frame";
+import { RemoveReview } from "./remove-review";
 import { Report, ReportActions } from "./report";
 import { imageSize } from "./review-image";
 import { reviewPath } from "@/lib/paths";
@@ -49,6 +50,9 @@ export async function SavedReviewPage({ subjectKey }: { subjectKey: string }) {
           </div>
           <div className="mt-6">
             <Report review={review} subject={subject} reviewedAt={reviewedAt} showLabel={false} />
+          </div>
+          <div className="mt-8">
+            <RemoveReview subjectKey={subjectKey} kind={subject.kind} />
           </div>
           <div className="mt-12 border-t border-[var(--hairline)] py-10">
             <p className="text-xl font-semibold">Want a second opinion on your own project?</p>

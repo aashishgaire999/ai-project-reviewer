@@ -226,7 +226,7 @@ export async function fetchGithubContext(owner: string, repo: string, timeoutMs:
 
 // Follows redirects by hand so every hop's URL is re-checked; the pinned
 // agent checks every address actually connected to.
-export async function fetchPublicPage(start: URL, timeoutMs: number, agent: Agent = pinnedAgent): Promise<string | null> {
+export async function fetchPublicPage(start: URL, timeoutMs: number, agent: Agent = pinnedAgent, type = "text/html"): Promise<string | null> {
   let url = start;
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     const controller = new AbortController();
@@ -237,7 +237,7 @@ export async function fetchPublicPage(start: URL, timeoutMs: number, agent: Agen
         dispatcher: agent,
         redirect: "manual",
         signal: controller.signal,
-        headers: { "User-Agent": "Mozilla/5.0 (compatible; AIProjectReviewer/1.0)", Accept: "text/html" },
+        headers: { "User-Agent": "Mozilla/5.0 (compatible; AIProjectReviewer/1.0)", Accept: type },
       });
     } finally {
       clearTimeout(timer);
@@ -248,7 +248,7 @@ export async function fetchPublicPage(start: URL, timeoutMs: number, agent: Agen
       url = next;
       continue;
     }
-    if (!res.ok || !(res.headers.get("content-type") || "").includes("text/html")) return null;
+    if (!res.ok || !(res.headers.get("content-type") || "").includes(type)) return null;
     return readCapped(res, MAX_PAGE_BYTES);
   }
   return null;

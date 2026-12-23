@@ -42,6 +42,6 @@ export async function reviewImage(key: string) {
         )}
       </div>
     ),
-    imageSize,
+    { ...imageSize, headers: { "Cache-Control": "public, max-age=300, s-maxage=300" } },
   );
 }
